@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UPCHAAR — Patient Registration</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <nav class="topbar">
+    <a href="/" class="brand">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="UPCHAAR Logo" class="brand-logo">
+    </a>
+    <div class="topbar-nav">
+      <a href="/login">Doctor Login →</a>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="page-header">
+      <span class="eyebrow">Clinic Queue System</span>
+      <h1>Register & Join<br>the Queue</h1>
+      <p>Fill in your details and receive your token with estimated appointment time via SMS.</p>
+    </div>
+
+    <div class="card" style="max-width: 620px; margin: 0 auto;">
+      <div class="card-title">
+        <span class="icon">📋</span> Patient Registration
+      </div>
+
+      <form method="POST" action="/">
+        <div class="form-grid">
+
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Riya Sharma" required>
+          </div>
+
+          <div class="field">
+            <label for="age">Age</label>
+            <input type="number" id="age" name="age" placeholder="e.g. 28" min="1" max="120" required>
+          </div>
+
+          <div class="field full">
+            <label for="disease">Disease / Condition</label>
+            <input type="text" id="disease" name="disease" placeholder="e.g. Fever, Diabetes, Cold..." required>
+          </div>
+
+          <div class="field">
+            <label for="severity">Severity</label>
+            <select id="severity" name="severity">
+              <option value="Low">🟢 Low</option>
+              <option value="Medium" selected>🟡 Medium</option>
+              <option value="High">🔴 High</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="visit">Visit Type</label>
+            <select id="visit" name="visit">
+              <option value="New">🆕 New Patient</option>
+              <option value="Followup">🔄 Follow-up</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="symptoms_count">Number of Symptoms</label>
+            <input type="number" id="symptoms_count" name="symptoms_count" placeholder="e.g. 3" min="1" max="20" required>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone (for SMS token) <span style="color:var(--muted);font-weight:400;text-transform:none;">optional</span></label>
+            <input type="tel" id="phone" name="phone" placeholder="+91XXXXXXXXXX">
+          </div>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 24px;">
+          ✅ Register & Get Token
+        </button>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>

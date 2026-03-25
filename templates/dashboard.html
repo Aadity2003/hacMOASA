@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="10">
+  <title>UPCHAAR — Doctor Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <nav class="topbar">
+    <a href="/dashboard" class="brand">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="UPCHAAR Logo" class="brand-logo">
+    </a>
+    <div class="topbar-nav">
+      <span style="font-size:13px;color:var(--muted);">Dr. {{ session.get('doctor_username','') }}</span>
+      <a href="/logout" class="logout-link">Logout ↗</a>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+
+    <!-- Stats Strip -->
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="val">{{ queue | selectattr('status', 'equalto', 'WAITING') | list | length }}</div>
+        <div class="lbl">Waiting</div>
+      </div>
+      <div class="stat-box">
+        <div class="val">{{ queue | selectattr('status', 'equalto', 'PRESENT') | list | length }}</div>
+        <div class="lbl">Present</div>
+      </div>
+      <div class="stat-box">
+        <div class="val">{{ queue | length }}</div>
+        <div class="lbl">Total</div>
+      </div>
+    </div>
+
+    <!-- Current Patient -->
+    {% if current_patient %}
+    <div class="current-patient-card">
+      <div class="cp-info">
+        <div class="eyebrow">Now in Consultation</div>
+        <div class="patient-name">{{ current_patient.name }}</div>
+        <div class="token-badge">Token #{{ current_patient.token }} &nbsp;·&nbsp; {{ current_patient.start_time.strftime('%H:%M') }} – {{ current_patient.end_time.strftime('%H:%M') }}</div>
+      </div>
+      <div class="cp-actions">
+        <form method="POST" action="/dashboard">
+          <button name="end" class="btn btn-danger">✓ End Consultation</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="current-patient-card" style="opacity:0.6;">
+      <div class="cp-info">
+        <div class="eyebrow">No Active Consultation</div>
+        <div class="patient-name" style="font-size:18px;color:var(--muted);">Start the next patient</div>
+      </div>
+      <div class="cp-actions">
+        <form method="POST" action="/dashboard">
+          <button name="start" class="btn btn-primary">▶ Start Consultation</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Queue Table -->
+    <div class="card" style="margin-bottom: 28px;">
+      <div class="card-title">
+        <span class="icon">📋</span> Patient Queue
+        <span style="margin-left:auto;font-size:11px;font-weight:400;color:var(--muted);">Auto-refreshes every 10s</span>
+      </div>
+
+      {% if queue %}
+      <table class="queue-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Slot Start</th>
+            <th>Slot End</th>
+            <th>Est. Mins</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in queue %}
+          <tr>
+            <td class="token-cell">{{ p.token }}</td>
+            <td class="name-cell">{{ p.name }}</td>
+            <td class="time-cell">{{ p.start_time.strftime('%H:%M') }}</td>
+            <td class="time-cell">{{ p.end_time.strftime('%H:%M') }}</td>
+            <td class="time-cell">{{ p.predicted_time }} min</td>
+            <td>
+              {% if p.status == 'WAITING' %}
+                <span class="badge badge-waiting">⏳ Waiting</span>
+              {% elif p.status == 'PRESENT' %}
+                <span class="badge badge-present">✅ Present</span>
+              {% elif p.status == 'IN_CONSULT' %}
+                <span class="badge badge-consult">🩺 In Consult</span>
+              {% elif p.status == 'DONE' %}
+                <span class="badge badge-done">✔ Done</span>
+              {% elif p.status == 'SKIPPED' %}
+                <span class="badge badge-skipped">⏭ Skipped</span>
+              {% else %}
+                <span class="badge badge-done">{{ p.status }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p style="color:var(--muted);text-align:center;padding:32px 0;">No patients in queue yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Add Break -->
+    <div class="card">
+      <div class="card-title">
+        <span class="icon">☕</span> Schedule a Break
+      </div>
+      <form method="POST" action="/dashboard">
+        <div class="break-row">
+          <div class="field">
+            <label for="break_time">Break Start Time</label>
+            <input type="time" id="break_time" name="break_time" required>
+          </div>
+          <div class="field">
+            <label for="duration">Duration (minutes)</label>
+            <input type="number" id="duration" name="duration" placeholder="e.g. 15" min="1" required>
+          </div>
+          <button name="break" class="btn btn-ghost" style="flex-shrink:0;margin-bottom:0;">Add Break</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+</body>
+</html>
